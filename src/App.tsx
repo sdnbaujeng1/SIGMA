@@ -6,7 +6,8 @@ import { generateContentObj, generateContentText } from './lib/gemini';
 import { Type } from '@google/genai/web';
 import { 
   BookOpen, Users, ClipboardList, PenTool, 
-  FileText, CheckSquare, Settings, Printer, ChevronRight, ChevronLeft, CheckCircle2, Loader2, Key, X 
+  FileText, CheckSquare, Settings, Printer, ChevronRight, ChevronLeft, CheckCircle2, Loader2, Key, X,
+  UserCheck, LayoutTemplate, MonitorPlay, Heart
 } from 'lucide-react';
 
 const FALLBACK_API_KEYS = [
@@ -79,6 +80,7 @@ const INITIAL_STATE: AppState = {
 
 export default function App() {
   const [activeStep, setActiveStep] = useState(1);
+  const [activeSettingsTab, setActiveSettingsTab] = useState(1);
   const [data, setData] = useState<AppState>(INITIAL_STATE);
   const [loading, setLoading] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -336,7 +338,30 @@ Susun dalam format Markdown:
         {/* Content Area */}
         <div className="pb-20">
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8 print:shadow-none print:border-none print:p-0">
-            <div className="print:hidden mb-8 border-b border-slate-100 pb-4">
+            {/* Stepper UI */}
+            <div className="print:hidden mb-10 overflow-x-auto scrollbar-hide pb-4">
+              <div className="flex gap-2 min-w-max">
+                {steps.map((step, index) => (
+                  <React.Fragment key={step.id}>
+                    <button 
+                      onClick={() => setActiveStep(step.id)}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition text-sm whitespace-nowrap ${activeStep === step.id ? 'bg-indigo-600 text-white shadow-md' : activeStep > step.id ? 'bg-indigo-50 text-indigo-700 border border-indigo-100' : 'bg-slate-50 text-slate-500 hover:bg-slate-100 border border-slate-100'}`}
+                    >
+                      <step.icon size={16} className={activeStep === step.id ? 'text-white' : activeStep > step.id ? 'text-indigo-600' : 'text-slate-400'} />
+                      <span className="hidden sm:inline">{step.title}</span>
+                      <span className="sm:hidden">{step.id}</span>
+                    </button>
+                    {index < steps.length - 1 && (
+                      <div className="flex items-center justify-center px-1">
+                        <ChevronRight size={16} className="text-slate-300" />
+                      </div>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+
+            <div className="print:hidden mb-6 border-b border-slate-100 pb-4">
               <h2 className="text-2xl font-bold flex items-center gap-2 text-slate-800">
                 {currentStepInfo?.icon && React.createElement(currentStepInfo.icon, { className: "text-indigo-600" })}
                 Tahap {activeStep}: {currentStepInfo?.title}
@@ -425,162 +450,187 @@ Susun dalam format Markdown:
             {/* Tahap 2: Konten */}
             <div className={activeStep === 2 ? 'block' : 'hidden print:block'}>
               <h3 className="font-bold text-xl mt-8 mb-4 text-emerald-900 border-b-2 border-emerald-100 pb-2 print:text-black print:border-none">B. PENGATURAN KONTEN & IDENTIFIKASI</h3>
+              
+              <div className="flex flex-nowrap overflow-x-auto gap-2 mb-6 print:hidden w-full pb-2 scrollbar-hide">
+                <button 
+                  onClick={() => setActiveSettingsTab(1)} 
+                  className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-lg border transition ${activeSettingsTab === 1 ? 'bg-indigo-100 border-indigo-300 text-indigo-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}
+                ><UserCheck size={16}/> 1. Identifikasi Awal Siswa</button>
+                <button 
+                  onClick={() => setActiveSettingsTab(2)} 
+                  className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-lg border transition ${activeSettingsTab === 2 ? 'bg-pink-100 border-pink-300 text-pink-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}
+                ><LayoutTemplate size={16}/> 2. Kerangka Pembelajaran</button>
+                <button 
+                  onClick={() => setActiveSettingsTab(3)} 
+                  className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-lg border transition ${activeSettingsTab === 3 ? 'bg-amber-100 border-amber-300 text-amber-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}
+                ><MonitorPlay size={16}/> 3. Model, Media & Desain</button>
+                <button 
+                  onClick={() => setActiveSettingsTab(4)} 
+                  className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-lg border transition ${activeSettingsTab === 4 ? 'bg-emerald-100 border-emerald-300 text-emerald-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}
+                ><Heart size={16}/> 4. Character Building</button>
+              </div>
+
               <div className="space-y-5 print:text-sm">
                 
-                <h4 className="font-bold text-indigo-800 border-b pb-2">1. Identifikasi Awal Siswa</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Karakteristik Siswa</label>
-                    <textarea value={data.pengaturan.karakteristik} onChange={e => updatePengaturan('karakteristik', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Minat Belajar</label>
-                    <textarea value={data.pengaturan.minat} onChange={e => updatePengaturan('minat', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Motivasi Belajar</label>
-                    <textarea value={data.pengaturan.motivasi} onChange={e => updatePengaturan('motivasi', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Prestasi Belajar</label>
-                    <textarea value={data.pengaturan.prestasi} onChange={e => updatePengaturan('prestasi', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Kearifan Lokal</label>
-                    <textarea value={data.pengaturan.kearifanLokal} onChange={e => updatePengaturan('kearifanLokal', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                </div>
-
-                <h4 className="font-bold text-indigo-800 border-b pb-2 mt-6">2. Kerangka Pembelajaran</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Kemitraan Pembelajaran</label>
-                    <textarea value={data.pengaturan.kemitraan} onChange={e => updatePengaturan('kemitraan', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Lingkungan Pembelajaran</label>
-                    <textarea value={data.pengaturan.lingkungan} onChange={e => updatePengaturan('lingkungan', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Pemanfaatan Digital (Perencanaan)</label>
-                    <textarea value={data.pengaturan.pemanfaatanDigitalPerencanaan} onChange={e => updatePengaturan('pemanfaatanDigitalPerencanaan', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Pemanfaatan Digital (Pelaksanaan)</label>
-                    <textarea value={data.pengaturan.pemanfaatanDigitalPelaksanaan} onChange={e => updatePengaturan('pemanfaatanDigitalPelaksanaan', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Pemanfaatan Digital (Asesmen)</label>
-                    <textarea value={data.pengaturan.pemanfaatanDigitalAsesmen} onChange={e => updatePengaturan('pemanfaatanDigitalAsesmen', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-1">Sarana & Prasarana</label>
-                    <textarea value={data.pengaturan.saranaPrasarana} onChange={e => updatePengaturan('saranaPrasarana', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
-                  </div>
-                </div>
-
-                <h4 className="font-bold text-indigo-800 border-b pb-2 mt-6">3. Pengaturan Konten RPP & LKPD</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-2">Model Pembelajaran</label>
-                    <div className="flex flex-col gap-2 print:gap-1">
-                      {['Project Based Learning (PjBL)', 'Problem Based Learning (PBL)', 'Discovery Learning', 'Inquiry Learning'].map(p => (
-                        <label key={p} className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer print:border-none print:p-0 print:bg-transparent">
-                          <input type="radio" name="modelPembelajaran" checked={data.pengaturan.modelPembelajaran === p} 
-                            onChange={() => updatePengaturan('modelPembelajaran', p)} 
-                            className="w-4 h-4 text-indigo-600" />
-                          <span className="text-sm">{p}</span>
-                        </label>
-                      ))}
+                {/* TAB 1 */}
+                <div className={activeSettingsTab === 1 ? 'block' : 'hidden print:block'}>
+                  <h4 className="font-bold text-indigo-800 border-b pb-2 hidden print:block mb-4">1. Identifikasi Awal Siswa</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Karakteristik Siswa</label>
+                      <textarea value={data.pengaturan.karakteristik} onChange={e => updatePengaturan('karakteristik', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
                     </div>
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-2">Sumber Belajar (untuk LKPD)</label>
-                    <div className="flex flex-col gap-2 print:gap-1">
-                      {['Gambar', 'Video YouTube', 'Quizizz', 'Wordwall'].map(p => (
-                        <label key={p} className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer print:border-none print:p-0 print:bg-transparent">
-                          <input type="checkbox" checked={data.pengaturan.sumberBelajar?.includes(p)} 
-                            onChange={(e) => {
-                              const arr = data.pengaturan.sumberBelajar || [];
-                              const newArr = e.target.checked ? [...arr, p] : arr.filter(x => x !== p);
-                              updatePengaturan('sumberBelajar', newArr);
-                            }} 
-                            className="w-4 h-4 text-indigo-600 rounded" />
-                          <span className="text-sm">{p}</span>
-                        </label>
-                      ))}
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Minat Belajar</label>
+                      <textarea value={data.pengaturan.minat} onChange={e => updatePengaturan('minat', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
                     </div>
-                  </div>
-                </div>
-
-                <h4 className="font-bold text-indigo-800 border-b pb-2 mt-6">4. Character Building</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                   <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-2">Profil Lulusan</label>
-                    <div className="flex gap-2 flex-wrap print:gap-1">
-                      {['Keimanan & Ketakwaan', 'Kewargaan', 'Kemandirian', 'Kesehatan', 'Penalaran Kritis', 'Kreativitas', 'Kolaborasi', 'Komunikasi'].map(p => (
-                        <label key={p} className="flex flex-1 min-w-[45%] items-start gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer print:border-none print:p-0 print:bg-transparent">
-                          <input type="checkbox" checked={(data.pengaturan.profilLulusan || []).includes(p)} 
-                            onChange={(e) => {
-                              const arr = data.pengaturan.profilLulusan || [];
-                              const newArr = e.target.checked ? [...arr, p] : arr.filter(x => x !== p);
-                              updatePengaturan('profilLulusan', newArr);
-                            }} 
-                            className="w-4 h-4 mt-0.5 text-indigo-600 rounded shrink-0" />
-                          <span className="text-xs leading-snug">{p}</span>
-                        </label>
-                      ))}
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Motivasi Belajar</label>
+                      <textarea value={data.pengaturan.motivasi} onChange={e => updatePengaturan('motivasi', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
                     </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-2">Pilih 7KAIH yang akan diintegrasikan</label>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 print:flex print:flex-wrap print:gap-1">
-                      {['bangun pagi', 'beribadah', 'berolahraga', 'makan sehat', 'gemar belajar', 'bermasyarakat', 'tidur cepat'].map(p => (
-                        <label key={p} className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer print:border-none print:p-0 print:bg-transparent">
-                          <input type="checkbox" checked={(data.pengaturan.tujuhKAIH || []).includes(p)} 
-                            onChange={(e) => {
-                              const arr = data.pengaturan.tujuhKAIH || [];
-                              const newArr = e.target.checked ? [...arr, p] : arr.filter(x => x !== p);
-                              updatePengaturan('tujuhKAIH', newArr);
-                            }} 
-                            className="w-4 h-4 mt-0.5 text-indigo-600 rounded shrink-0" />
-                          <span className="text-xs leading-snug capitalize">{p}</span>
-                        </label>
-                      ))}
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Prestasi Belajar</label>
+                      <textarea value={data.pengaturan.prestasi} onChange={e => updatePengaturan('prestasi', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
                     </div>
-                  </div>
-                </div>
-
-                <h4 className="font-bold text-indigo-800 border-b pb-2 mt-6">5. Info Tambahan</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                   <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-2">Desain Pembelajaran Berdiferensiasi (Opsional)</label>
-                    <div className="flex flex-col gap-2 print:gap-1">
-                      {['Diferensiasi Konten', 'Diferensiasi Proses', 'Diferensiasi Produk'].map(p => (
-                        <label key={p} className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer print:border-none print:p-0 print:bg-transparent">
-                          <input type="checkbox" checked={data.pengaturan.diferensiasi?.includes(p)} 
-                            onChange={(e) => {
-                              const arr = data.pengaturan.diferensiasi || [];
-                              const newArr = e.target.checked ? [...arr, p] : arr.filter(x => x !== p);
-                              updatePengaturan('diferensiasi', newArr);
-                            }} 
-                            className="w-4 h-4 text-indigo-600 rounded" />
-                          <span className="text-sm">{p}</span>
-                        </label>
-                      ))}
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Kearifan Lokal</label>
+                      <textarea value={data.pengaturan.kearifanLokal} onChange={e => updatePengaturan('kearifanLokal', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
                     </div>
-                  </div>
-                  <div>
-                    <div className="mb-4">
+                    <div>
                       <label className="block text-sm font-semibold text-slate-600 mb-1">Pengaturan KKTP</label>
                       <textarea value={data.pengaturan.kktp} onChange={e => updatePengaturan('kktp', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
                     </div>
                   </div>
                 </div>
 
+                {/* TAB 2 */}
+                <div className={activeSettingsTab === 2 ? 'block' : 'hidden print:block'}>
+                  <h4 className="font-bold text-pink-800 border-b pb-2 hidden print:block mb-4 mt-6 print:mt-0">2. Kerangka Pembelajaran</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Kemitraan Pembelajaran</label>
+                      <textarea value={data.pengaturan.kemitraan} onChange={e => updatePengaturan('kemitraan', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Lingkungan Pembelajaran</label>
+                      <textarea value={data.pengaturan.lingkungan} onChange={e => updatePengaturan('lingkungan', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Pemanfaatan Digital (Perencanaan)</label>
+                      <textarea value={data.pengaturan.pemanfaatanDigitalPerencanaan} onChange={e => updatePengaturan('pemanfaatanDigitalPerencanaan', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Pemanfaatan Digital (Pelaksanaan)</label>
+                      <textarea value={data.pengaturan.pemanfaatanDigitalPelaksanaan} onChange={e => updatePengaturan('pemanfaatanDigitalPelaksanaan', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Pemanfaatan Digital (Asesmen)</label>
+                      <textarea value={data.pengaturan.pemanfaatanDigitalAsesmen} onChange={e => updatePengaturan('pemanfaatanDigitalAsesmen', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-1">Sarana & Prasarana</label>
+                      <textarea value={data.pengaturan.saranaPrasarana} onChange={e => updatePengaturan('saranaPrasarana', e.target.value)} rows={2} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none print:border-none print:bg-transparent print:p-0 resize-none"></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                {/* TAB 3 */}
+                <div className={activeSettingsTab === 3 ? 'block' : 'hidden print:block'}>
+                  <h4 className="font-bold text-amber-800 border-b pb-2 hidden print:block mb-4 mt-6 print:mt-0">3. Model, Media & Desain</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-2">Model Pembelajaran</label>
+                      <div className="flex flex-col gap-2 print:gap-1">
+                        {['Project Based Learning (PjBL)', 'Problem Based Learning (PBL)', 'Discovery Learning', 'Inquiry Learning'].map(p => (
+                          <label key={p} className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer print:border-none print:p-0 print:bg-transparent">
+                            <input type="radio" name="modelPembelajaran" checked={data.pengaturan.modelPembelajaran === p} 
+                              onChange={() => updatePengaturan('modelPembelajaran', p)} 
+                              className="w-4 h-4 text-indigo-600" />
+                            <span className="text-sm">{p}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-2">Sumber Belajar (untuk LKPD)</label>
+                      <div className="flex flex-col gap-2 print:gap-1">
+                        {['Gambar', 'Video YouTube', 'Quizizz', 'Wordwall'].map(p => (
+                          <label key={p} className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer print:border-none print:p-0 print:bg-transparent">
+                            <input type="checkbox" checked={data.pengaturan.sumberBelajar?.includes(p)} 
+                              onChange={(e) => {
+                                const arr = data.pengaturan.sumberBelajar || [];
+                                const newArr = e.target.checked ? [...arr, p] : arr.filter(x => x !== p);
+                                updatePengaturan('sumberBelajar', newArr);
+                              }} 
+                              className="w-4 h-4 text-indigo-600 rounded" />
+                            <span className="text-sm">{p}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="md:col-span-2">
+                      <label className="block text-sm font-semibold text-slate-600 mb-2">Desain Pembelajaran Berdiferensiasi (Opsional)</label>
+                      <div className="flex flex-col gap-2 print:gap-1">
+                        {['Diferensiasi Konten', 'Diferensiasi Proses', 'Diferensiasi Produk'].map(p => (
+                          <label key={p} className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer print:border-none print:p-0 print:bg-transparent">
+                            <input type="checkbox" checked={data.pengaturan.diferensiasi?.includes(p)} 
+                              onChange={(e) => {
+                                const arr = data.pengaturan.diferensiasi || [];
+                                const newArr = e.target.checked ? [...arr, p] : arr.filter(x => x !== p);
+                                updatePengaturan('diferensiasi', newArr);
+                              }} 
+                              className="w-4 h-4 text-indigo-600 rounded" />
+                            <span className="text-sm">{p}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* TAB 4 */}
+                <div className={activeSettingsTab === 4 ? 'block' : 'hidden print:block'}>
+                  <h4 className="font-bold text-emerald-800 border-b pb-2 hidden print:block mb-4 mt-6 print:mt-0">4. Character Building</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                     <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-2">Profil Lulusan</label>
+                      <div className="flex gap-2 flex-wrap print:gap-1">
+                        {['Keimanan & Ketakwaan', 'Kewargaan', 'Kemandirian', 'Kesehatan', 'Penalaran Kritis', 'Kreativitas', 'Kolaborasi', 'Komunikasi'].map(p => (
+                          <label key={p} className="flex flex-1 min-w-[45%] items-start gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer print:border-none print:p-0 print:bg-transparent">
+                            <input type="checkbox" checked={(data.pengaturan.profilLulusan || []).includes(p)} 
+                              onChange={(e) => {
+                                const arr = data.pengaturan.profilLulusan || [];
+                                const newArr = e.target.checked ? [...arr, p] : arr.filter(x => x !== p);
+                                updatePengaturan('profilLulusan', newArr);
+                              }} 
+                              className="w-4 h-4 mt-0.5 text-indigo-600 rounded shrink-0" />
+                            <span className="text-xs leading-snug">{p}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-600 mb-2">Pilih 7KAIH yang akan diintegrasikan</label>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-2 print:flex print:flex-wrap print:gap-1">
+                        {['bangun pagi', 'beribadah', 'berolahraga', 'makan sehat', 'gemar belajar', 'bermasyarakat', 'tidur cepat'].map(p => (
+                          <label key={p} className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer print:border-none print:p-0 print:bg-transparent">
+                            <input type="checkbox" checked={(data.pengaturan.tujuhKAIH || []).includes(p)} 
+                              onChange={(e) => {
+                                const arr = data.pengaturan.tujuhKAIH || [];
+                                const newArr = e.target.checked ? [...arr, p] : arr.filter(x => x !== p);
+                                updatePengaturan('tujuhKAIH', newArr);
+                              }} 
+                              className="w-4 h-4 mt-0.5 text-indigo-600 rounded shrink-0" />
+                            <span className="text-xs leading-snug capitalize">{p}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
               </div>
-              <div className="mt-8 flex justify-end gap-3 flex-wrap print:hidden">
+              <div className="mt-8 flex justify-end gap-3 flex-wrap print:hidden pb-4 border-t border-slate-100 pt-6">
                 <button onClick={() => setActiveStep(1)} className="bg-amber-400 hover:bg-amber-500 text-slate-900 px-4 sm:px-6 py-2.5 rounded-lg font-medium flex items-center gap-2"><ChevronLeft size={18}/><span className="hidden sm:inline">Sebelumnya</span></button>
                 <button onClick={() => setActiveStep(3)} className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 sm:px-6 py-2.5 rounded-lg font-medium flex items-center gap-2"><span className="hidden sm:inline">Selanjutnya</span> <ChevronRight size={18}/></button>
               </div>
